@@ -14,17 +14,23 @@ import org.sgrewritten.stargatemapper.DescriptionBuilder;
 import org.sgrewritten.stargatemapper.Icon;
 import org.sgrewritten.stargatemapper.StargateMapper;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 public class BluemapHook implements MapperHook {
@@ -32,12 +38,14 @@ public class BluemapHook implements MapperHook {
     private final Logger logger;
     private final Map<BlueMapWorld, MarkerSet> markerSets = new HashMap<>();
     private POIMarker portalMarker;
+    private final Set<RealPortal> activePortals = ConcurrentHashMap.newKeySet();
     private final ConcurrentLinkedQueue<QueuedPortal> portalQueue = new ConcurrentLinkedQueue<>();
+    private final List<Consumer<BlueMapAPI>> blueMapListeners = new ArrayList<>();
 
     public BluemapHook(Logger logger, StargateMapper stargateMapper) {
         this.logger = logger;
 
-        BlueMapAPI.onEnable(blueMapAPI -> {
+        Consumer<BlueMapAPI> onEnableListener = blueMapAPI -> {
             blueMapAPI.getWorlds().forEach(blueMapWorld -> {
                 MarkerSet markerSet = MarkerSet.builder()
                         .label("Stargate")
@@ -67,25 +75,30 @@ public class BluemapHook implements MapperHook {
                     queuedPortal = portalQueue.poll();
                 }
             });
-        });
+        };
+        blueMapListeners.add(onEnableListener);
+        BlueMapAPI.onEnable(onEnableListener);
 
-        BlueMapAPI.onDisable(blueMapAPI -> {
-            stargateMapper.getAllPortals().stream()
-                    .filter(portal -> portal instanceof RealPortal)
-                    .map(portal -> (RealPortal) portal)
+        Consumer<BlueMapAPI> onDisableListener = blueMapAPI -> {
+            activePortals.stream()
                     .map(portal -> new QueuedPortal(portal, true))
                     .forEach(portalQueue::offer);
             markerSets.values().stream()
                     .map(MarkerSet::getMarkers)
                     .forEach(Map::clear);
-        });
+            markerSets.clear();
+        };
+        blueMapListeners.add(onDisableListener);
+        BlueMapAPI.onDisable(onDisableListener);
     }
 
     @Override
     public void addPortalMarker(RealPortal portal) {
         if (portal.hasFlag(PortalFlag.HIDDEN)) {
+            activePortals.remove(portal);
             return;
         }
+        activePortals.add(portal);
         Optional<BlueMapAPI> blueMapAPIOptional = BlueMapAPI.getInstance();
         blueMapAPIOptional.ifPresentOrElse(blueMapAPI -> addPortalMarker(portal, blueMapAPI),
                 () -> portalQueue.add(new QueuedPortal(portal, true))
@@ -125,6 +138,7 @@ public class BluemapHook implements MapperHook {
 
     @Override
     public void removePortalMarker(RealPortal portal) {
+        activePortals.remove(portal);
         Optional<BlueMapAPI> blueMapAPIOptional = BlueMapAPI.getInstance();
         blueMapAPIOptional.ifPresentOrElse(blueMapAPI -> removePortalMarker(portal, blueMapAPI),
                 () -> portalQueue.add(new QueuedPortal(portal, false))
@@ -141,12 +155,26 @@ public class BluemapHook implements MapperHook {
 
     @Override
     public void deleteMarkerSet() {
-        // probably not needed
+        blueMapListeners.forEach(BlueMapAPI::unregisterListener);
+        blueMapListeners.clear();
+        portalQueue.clear();
+        activePortals.clear();
+        markerSets.values().stream()
+                .map(MarkerSet::getMarkers)
+                .forEach(Map::clear);
+        markerSets.clear();
     }
 
     @Override
     public void registerIcon(InputStream image, Icon key, String type, String title) {
-        BlueMapAPI.onEnable(blueMapAPI -> writeToWebApp(image, key.getFileName().substring(1), blueMapAPI));
+        try {
+            byte[] imageBytes = image.readAllBytes();
+            Consumer<BlueMapAPI> iconListener = blueMapAPI -> writeToWebApp(new ByteArrayInputStream(imageBytes), key.getFileName().substring(1), blueMapAPI);
+            blueMapListeners.add(iconListener);
+            BlueMapAPI.onEnable(iconListener);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private void writeToWebApp(InputStream inputStream, String destination, BlueMapAPI blueMapAPI) {

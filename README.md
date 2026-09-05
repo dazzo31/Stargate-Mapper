@@ -1,4 +1,4 @@
-# Stargate Mapper v1.1.3
+# Stargate Mapper v1.1.4
 
 An addon for [Stargate Rewritten](https://sgrewritten.org) that displays stargate portals (and information about them) within mapping plugins:
 - [Pl3xMap](https://github.com/granny/Pl3xMap)  
@@ -47,13 +47,18 @@ Then place the Stargate jar in a lib/ folder and build.
 
 ## Installation
 1. Ensure you have Stargate Rewritten installed
-2. Place StargateMapper-1.1.3.jar in your plugins/ folder
+2. Place StargateMapper-1.1.4.jar in your plugins/ folder
 3. Install at least one mapping plugin (Dynmap, Pl3xMap, Squaremap, or BlueMap)
 4. Restart server
 
 Stargate portals will automatically appear on your server map!
 
 ## Changelog
+
+### Version 1.1.4 (September 2026)
+- Fixed a BlueMap shutdown error where Stargate Mapper could leave static BlueMap API callbacks registered after plugin disable
+- BlueMap callbacks are now unregistered during plugin shutdown
+- BlueMap reload handling no longer calls back into the Stargate API while BlueMap is disabling
 
 ### Version 1.1.3 (October 2025)
 - Updated for Minecraft 1.21.1+ / Spigot 1.21.1

@@ -1,6 +1,6 @@
 # Build Note
 
-This project has been updated to support Minecraft 1.21.1+ with Java 21.
+This project supports Minecraft 1.21.1+ with Java 21.
 
 ## Unable to Build Automatically
 
@@ -25,7 +25,8 @@ To build this project, you must:
 - ✅ Updated plugin.yml api-version to 1.21
 - ✅ Updated Maven compiler plugin to 3.13.0
 - ✅ Updated README.md with build instructions
-- ✅ Version bumped to 1.1.3
+- ✅ Version bumped to 1.1.4
+- ✅ Fixed BlueMap shutdown callback cleanup
 
 The source code is ready for Minecraft 1.21.1, but requires the Stargate dependency to compile.
 
