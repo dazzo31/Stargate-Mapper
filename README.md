@@ -1,5 +1,8 @@
 # Stargate Mapper v1.1.4
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=flat&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/dazzo31)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-dazzo31-orange?style=flat&logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/dazzo31)
+
 An addon for [Stargate Rewritten](https://sgrewritten.org) that displays stargate portals (and information about them) within mapping plugins:
 - [Pl3xMap](https://github.com/granny/Pl3xMap)  
 - [Squaremap](https://github.com/jpenilla/squaremap)
@@ -96,4 +99,13 @@ Stargate portals will automatically appear on your server map!
 
 ## Support
 For issues or questions, visit the [Stargate Rewritten](https://sgrewritten.org) community.
+
+---
+
+## 💖 Support & Sponsorship
+
+If Stargate Mapper has helped map your server's portals or saved you time, consider supporting ongoing development:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/dazzo31)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/dazzo31)
 
